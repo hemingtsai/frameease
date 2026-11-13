@@ -52,6 +52,14 @@ func (c *Controller) build() {
 	c.noUpscale.SetChecked(c.settings.NoUpscale)
 	c.overwrite.SetChecked(c.settings.Overwrite)
 	c.logFile.SetChecked(true)
+	c.noUpscale.OnChanged = func(bool) {
+		c.settings.NoUpscale = c.noUpscale.Checked
+		_ = c.store.Save(c.settings)
+	}
+	c.overwrite.OnChanged = func(bool) {
+		c.settings.Overwrite = c.overwrite.Checked
+		_ = c.store.Save(c.settings)
+	}
 
 	c.buildAdvanced()
 
@@ -223,9 +231,6 @@ func (c *Controller) applyPreset(id string) {
 	c.bitrateEntry.SetText(strconv.Itoa(p.BitrateKbps))
 	c.fpsEntry.SetText(trimFloat(p.FPS))
 	c.presetNote.SetText(p.Name + " · " + p.Description)
-	if c.codecSelect != nil && contains(c.codecSelect.Options, codecLabel(p.VideoCodec)) {
-		c.codecSelect.SetSelected(codecLabel(p.VideoCodec))
-	}
 	if c.rateSelect != nil {
 		c.rateSelect.SetSelected("平均码率 ABR")
 	}

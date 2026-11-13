@@ -350,6 +350,23 @@ func (c *Controller) locateFFmpeg() {
 		c.askForFFmpeg()
 		return
 	}
+	// Existence is not enough: a missing DLL or an antivirus block shows up
+	// only when the program runs.
+	checkCtx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+	defer cancel()
+	if _, err := ffx.Version(checkCtx, b.FFmpeg); err != nil {
+		c.startBtn.Disable()
+		c.statusLabel.SetText("FFmpeg 无法运行")
+		c.showError(err)
+		return
+	}
+	if _, err := ffx.Version(checkCtx, b.FFprobe); err != nil {
+		c.startBtn.Disable()
+		c.statusLabel.SetText("FFprobe 无法运行")
+		c.showError(err)
+		return
+	}
+
 	c.ffmpegPath = b.FFmpeg
 	c.ffprobePath = b.FFprobe
 	c.statusLabel.SetText(text.Ready)
@@ -398,6 +415,11 @@ func (c *Controller) onStart() {
 	if c.running {
 		return
 	}
+	if err := c.ensureProbed(); err != nil {
+		c.showError(err)
+		return
+	}
+
 	spec := c.collect()
 	if errs := ffx.Validate(&spec, c.caps); !errs.Empty() {
 		c.showProblems(errs)
@@ -421,6 +443,38 @@ func (c *Controller) onStart() {
 		return
 	}
 	c.run(spec)
+}
+
+// ensureProbed makes sure the input has been read before a job is built, so
+// the stream mapping and the duration are always right.
+func (c *Controller) ensureProbed() error {
+	input := strings.TrimSpace(c.inputEntry.Text)
+	if input == "" || !fileExists(input) {
+		return nil // Validate reports the missing file with a better message
+	}
+	if c.info != nil && c.info.Path == input {
+		return nil
+	}
+	if c.ffprobePath == "" {
+		return &ffx.Error{Code: ffx.CodeFFmpegNotFound, Message: "ffprobe is not available"}
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	defer cancel()
+	info, err := ffx.Probe(ctx, c.ffprobePath, input)
+	if err != nil {
+		return err
+	}
+	if !info.HasVideo() {
+		return &ffx.Error{Code: ffx.CodeNoVideoStream, Message: "the file has no video stream"}
+	}
+	c.info = info
+	c.showSource(info)
+	return nil
+}
+
+func fileExists(path string) bool {
+	st, err := os.Stat(path)
+	return err == nil && !st.IsDir()
 }
 
 func (c *Controller) run(spec ffx.Spec) {

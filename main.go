@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"os"
 	"strings"
+	"time"
 
 	"fyne.io/fyne/v2"
 	"fyne.io/fyne/v2/app"
@@ -36,9 +37,16 @@ func main() {
 	c := ui.New(a, w)
 	w.SetContent(c.Content())
 	w.Resize(fyne.NewSize(780, 680))
-	c.Boot()
-	if len(os.Args) > 1 && !strings.HasPrefix(os.Args[1], "-") {
-		c.LoadFile(os.Args[1])
-	}
+	// Boot after the window exists, so a setup problem can be shown in a
+	// dialog that belongs to a visible window.
+	go func() {
+		time.Sleep(250 * time.Millisecond)
+		fyne.Do(func() {
+			c.Boot()
+			if len(os.Args) > 1 && !strings.HasPrefix(os.Args[1], "-") {
+				c.LoadFile(os.Args[1])
+			}
+		})
+	}()
 	w.ShowAndRun()
 }
