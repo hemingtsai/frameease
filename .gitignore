@@ -1,0 +1,27 @@
+# Build output
+/dist/
+/build/
+/bin/
+*.exe
+*.dll
+*.syso
+
+# Go
+*.test
+*.out
+coverage.*
+
+# Editors and OS
+.DS_Store
+.idea/
+.vscode/
+*.swp
+
+# Local artifacts
+shot.png
+/tmp/
+*.partial.*
+*.log
+
+# Bundled FFmpeg (downloaded at packaging time, never committed)
+/packaging/ffmpeg/
