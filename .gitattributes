@@ -1,0 +1,15 @@
+* text=auto eol=lf
+
+*.exe binary
+*.dll binary
+*.syso binary
+*.otf binary
+*.ttf binary
+*.png binary
+*.zip binary
+*.dmg binary
+
+go.mod text
+go.sum text
+*.go text
+*.md text
