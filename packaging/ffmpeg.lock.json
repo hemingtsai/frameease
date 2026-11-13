@@ -1,0 +1,12 @@
+{
+  "name": "FFmpeg for Windows (GPL shared)",
+  "url": "https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-n9.0-latest-win64-gpl-shared-9.0.zip",
+  "sha256": "dfde29675826fad6590da9f9cf9362dd05cc82a1a302a158a9130288bda8cbcf",
+  "version": "n9.0",
+  "variant": "win64-gpl-shared",
+  "build_date": "2026-11-12",
+  "license": "GPL-3.0-or-later",
+  "upstream_source": "https://ffmpeg.org/releases/ffmpeg-9.0.tar.xz",
+  "build_scripts": "https://github.com/BtbN/FFmpeg-Builds",
+  "exclude": ["ffplay.exe"]
+}
