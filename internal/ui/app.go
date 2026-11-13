@@ -41,7 +41,9 @@ type Controller struct {
 	codecOptions map[string]string
 	hwOptions    map[string]string
 
+	mu            sync.Mutex
 	running       bool
+	done          chan struct{}
 	cancel        context.CancelFunc
 	outputTouched bool
 	updating      bool
@@ -129,6 +131,17 @@ func (c *Controller) Boot() {
 		c.setInput(uris[0].Path())
 	})
 	c.locateFFmpeg()
+}
+
+// LoadFile fills the input with path, as if the user had picked it. The window
+// uses it for a file given on the command line; the screenshot tool uses it to
+// show a realistic window.
+func (c *Controller) LoadFile(path string) {
+	if path == "" {
+		return
+	}
+	c.outputTouched = false
+	c.setInput(path)
 }
 
 // Content returns the window content.
@@ -324,7 +337,7 @@ func (c *Controller) showSource(info *ffx.MediaInfo) {
 		a := info.Audio[0]
 		audio = fmt.Sprintf("%s %d 声道", strings.ToUpper(a.Codec), a.Channels)
 	}
-	c.sourceDetail.SetText(fmt.Sprintf("%s · %s · %s", audio, ffx.SizeLabel(info.SizeBytes), info.FormatName))
+	c.sourceDetail.SetText(fmt.Sprintf("%s · %s · %s", audio, ffx.SizeLabel(info.SizeBytes), info.ContainerLabel()))
 }
 
 // locateFFmpeg finds the tools and, when asked, offers a folder picker.
@@ -424,6 +437,9 @@ func (c *Controller) run(spec ffx.Spec) {
 	ctx, cancel := context.WithCancel(context.Background())
 	c.cancel = cancel
 	c.running = true
+	c.mu.Lock()
+	c.done = make(chan struct{})
+	c.mu.Unlock()
 	c.lastLog = ""
 	c.startBtn.Disable()
 	c.cancelBtn.Enable()
@@ -498,6 +514,7 @@ func (c *Controller) showProgress(p ffx.Progress) {
 func (c *Controller) finish(res *ffx.Result, err error, spec ffx.Spec) {
 	c.running = false
 	c.cancel = nil
+	defer c.signalDone()
 	c.startBtn.Enable()
 	c.cancelBtn.Disable()
 
@@ -520,6 +537,25 @@ func (c *Controller) finish(res *ffx.Result, err error, spec ffx.Spec) {
 		c.settings.OutputDir = dir
 		_ = c.store.Save(c.settings)
 	}
+}
+
+// signalDone closes the channel that Done hands out, after every widget has
+// been updated, so a caller that waits on it sees the final state.
+func (c *Controller) signalDone() {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if c.done != nil {
+		close(c.done)
+		c.done = nil
+	}
+}
+
+// Done returns a channel that is closed when the current encode finishes,
+// whether it succeeded, failed or was canceled. It is nil when nothing runs.
+func (c *Controller) Done() <-chan struct{} {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	return c.done
 }
 
 func (c *Controller) onCancel() {

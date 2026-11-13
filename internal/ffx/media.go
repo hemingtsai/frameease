@@ -6,6 +6,7 @@
 package ffx
 
 import (
+	"path/filepath"
 	"strconv"
 	"strings"
 	"time"
@@ -104,4 +105,34 @@ func SizeLabel(n int64) string {
 	val := float64(n) / float64(div)
 	s := strconv.FormatFloat(val, 'f', 1, 64)
 	return s + " " + string("KMGTPE"[exp]) + "iB"
+}
+
+// ContainerLabel returns a short, human name for the file's container, based
+// on its extension: ffprobe reports "mov,mp4,m4a,3gp,3g2,mj2" for all of them.
+func (m *MediaInfo) ContainerLabel() string {
+	if m == nil {
+		return ""
+	}
+	ext := strings.TrimPrefix(strings.ToLower(filepath.Ext(m.Path)), ".")
+	switch ext {
+	case "mp4", "m4v":
+		return "MP4"
+	case "mkv":
+		return "MKV"
+	case "mov":
+		return "MOV"
+	case "webm":
+		return "WebM"
+	case "avi":
+		return "AVI"
+	case "flv":
+		return "FLV"
+	case "ts", "mts", "m2ts":
+		return "TS"
+	case "wmv":
+		return "WMV"
+	case "":
+		return strings.ToUpper(m.FormatName)
+	}
+	return strings.ToUpper(ext)
 }

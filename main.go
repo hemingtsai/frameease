@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 	"os"
+	"strings"
 
 	"fyne.io/fyne/v2"
 	"fyne.io/fyne/v2/app"
@@ -24,12 +25,20 @@ func main() {
 
 	a := app.NewWithID("dev.hemingtsai.frameease")
 	a.Settings().SetTheme(ui.NewTheme())
+	// The packaged build carries its version in the executable metadata; a
+	// `go run` build falls back to the one linked at compile time.
 	ui.SetVersion(version.Version)
+	if v := a.Metadata().Version; v != "" {
+		ui.SetVersion(v)
+	}
 
 	w := a.NewWindow("帧简 FrameEase")
 	c := ui.New(a, w)
 	w.SetContent(c.Content())
 	w.Resize(fyne.NewSize(780, 680))
 	c.Boot()
+	if len(os.Args) > 1 && !strings.HasPrefix(os.Args[1], "-") {
+		c.LoadFile(os.Args[1])
+	}
 	w.ShowAndRun()
 }
