@@ -17,14 +17,20 @@ import (
 
 func main() {
 	out := flag.String("o", "shot.png", "output PNG file")
-	width := flag.Float64("w", 760, "window width")
-	height := flag.Float64("h", 600, "window height")
+	width := flag.Float64("w", 780, "window width")
+	height := flag.Float64("h", 640, "window height")
+	advanced := flag.Bool("advanced", false, "open the advanced accordion")
 	flag.Parse()
 
 	a := test.NewApp()
 	a.Settings().SetTheme(ui.NewTheme())
 
-	w := test.NewWindow(ui.MainView())
+	w := test.NewWindow(nil)
+	c := ui.New(a, w)
+	if *advanced {
+		c.OpenAdvanced(true)
+	}
+	w.SetContent(c.Content())
 	w.Resize(fyne.NewSize(float32(*width), float32(*height)))
 
 	f, err := os.Create(*out)
