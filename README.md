@@ -1,5 +1,8 @@
 # 帧简 · FrameEase
 
+[![CI](https://github.com/hemingtsai/frameease/actions/workflows/ci.yml/badge.svg)](https://github.com/hemingtsai/frameease/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 > 一个给英语老师用的小工具：把教学视频转成合适的大小与清晰度，全程本地处理，不上传。
 
 ![界面截图](docs/screenshot.png)
@@ -31,7 +34,7 @@ FrameEase 把 FFmpeg 包成一个只有几个控件的窗口：选视频 → 选
 
 ## 下载
 
-到 [Releases](../../releases) 下载 `FrameEase-<版本>-windows-amd64.zip`，解压到任意文件夹，双击 `FrameEase.exe`。
+到 [Releases](https://github.com/hemingtsai/frameease/releases) 下载 `FrameEase-<版本>-windows-amd64.zip`，解压到任意文件夹，双击 `FrameEase.exe`。
 
 - 支持 Windows 10 / 11（64 位）
 - 压缩包里已经带好 FFmpeg，无需另外安装
