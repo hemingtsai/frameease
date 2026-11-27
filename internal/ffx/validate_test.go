@@ -3,6 +3,7 @@ package ffx_test
 import (
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 
@@ -122,8 +123,15 @@ func TestCheckOutputUsable(t *testing.T) {
 }
 
 func TestLocateFindsBinariesInFolder(t *testing.T) {
+	// Windows looks for ffmpeg.exe, so the fixture has to carry the suffix the
+	// platform uses; otherwise the lookup falls through to PATH.
+	suffix := ""
+	if runtime.GOOS == "windows" {
+		suffix = ".exe"
+	}
+
 	dir := t.TempDir()
-	for _, name := range []string{"ffmpeg", "ffprobe"} {
+	for _, name := range []string{"ffmpeg" + suffix, "ffprobe" + suffix} {
 		p := filepath.Join(dir, name)
 		if err := os.WriteFile(p, []byte("#!/bin/sh\n"), 0o755); err != nil {
 			t.Fatal(err)
@@ -133,11 +141,11 @@ func TestLocateFindsBinariesInFolder(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if b.FFmpeg != filepath.Join(dir, "ffmpeg") {
-		t.Errorf("ffmpeg = %q", b.FFmpeg)
+	if want := filepath.Join(dir, "ffmpeg"+suffix); b.FFmpeg != want {
+		t.Errorf("ffmpeg = %q, want %q", b.FFmpeg, want)
 	}
-	if b.FFprobe != filepath.Join(dir, "ffprobe") {
-		t.Errorf("ffprobe = %q", b.FFprobe)
+	if want := filepath.Join(dir, "ffprobe"+suffix); b.FFprobe != want {
+		t.Errorf("ffprobe = %q, want %q", b.FFprobe, want)
 	}
 }
 
